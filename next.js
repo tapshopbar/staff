@@ -1128,3 +1128,80 @@ ROUTES.confirm=async function(v,id){
   };
   draw();
 };
+;/* ═══ 11/30 CREW-028(+027) 연차 상세 · CREW-029 한 달 내 스케줄 (미리보기) · 서버 op leave.detail / sched.month (month1130.gs) ═══
+   되돌리기: next.js 끝의 이 블록과 next.css 끝 '11/30 month1130' 블록 지우기 */
+try{(function(){
+  const h1=n=>(Math.round((Number(n)||0)*10)/10).toString();
+  const md=s=>{const d=pd(s);return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+
+  /* ── CREW-028: 남은 연차 상세 (본인 것만, 서버가 내 이메일로만 거름) ── */
+  async function lvDetail(){
+    const m=openSheet(`<h2>남은 연차</h2><div class="empty"><div class="spin d" style="margin:0 auto"></div></div>`);
+    const box=m.querySelector('.sheet');
+    let j;try{j=await apiRaw('leave.detail',{})}catch(e){box.innerHTML=`<button class="x" data-close>닫기</button><h2>남은 연차</h2><p class="note">${esc(e.message)}</p>`;return}
+    const b=j.balance||{},it=j.items||[],adj=Number(b.adj)||0;
+    const used=it.filter(x=>x.status==='승인완료'),pend=it.filter(x=>x.status!=='승인완료');
+    const row=x=>`<li><span>${esc(md(x.start))}${x.end&&x.end!==x.start?' – '+esc(md(x.end)):''}</span><span>${esc(x.type||'연차')}</span><b>${h1(x.days)}일</b></li>`;
+    const p=s=>String(s||'').replace(/-/g,'.');
+    const noAdj=`<p class="lvd-tip">앱 사용 전 연차는 반영되지 않았을 수 있어요, 다르면 점장님께 말씀해 주세요.</p>`;
+    if(!b.known){box.innerHTML=`<button class="x" data-close>닫기</button><h2>남은 연차</h2><p class="note">입사일이 등록되지 않아 계산할 수 없어요. 점장님께 말씀해 주세요.</p>${used.length?`<div class="lvd-h">앱으로 쓴 연차</div><ul class="lvd-l">${used.map(row).join('')}</ul>`:''}${adj?'':noAdj}`;return}
+    box.innerHTML=`<button class="x" data-close>닫기</button><h2>남은 연차 ${h1(b.remain)}일</h2>
+      <p class="lvd-per">이번 연차 기간 <b>${p(b.periodStart)} ~ ${p(b.periodEnd)}</b><br><small>입사일${j.hire?' '+p(j.hire):''} 기준${b.firstYear?' · 입사 1년 안에는 한 달 일하면 1일씩 생겨요':''}</small></p>
+      <div class="lvd-eq">
+        <div><span>생긴 연차</span><b>${h1(b.granted)}</b></div><i>${adj<0?'−':'+'}</i>
+        <div><span>조정</span><b>${h1(Math.abs(adj))}</b></div><i>−</i>
+        <div><span>쓴 연차</span><b>${h1(b.used)}</b></div><i>=</i>
+        <div class="r"><span>남은 연차</span><b>${h1(b.remain)}</b></div>
+      </div>
+      ${adj?`<p class="lvd-adj">조정 ${adj>0?'+':'−'}${h1(Math.abs(adj))}일 · 앱 사용 전에 쓴 연차, 이월 등을 서포트센터에서 맞춘 값이에요.</p>`:noAdj}
+      ${pend.length?`<p class="lvd-adj">결재 중 ${h1(pend.reduce((a,x)=>a+x.days,0))}일은 승인되면 빠져요.</p>`:''}
+      <div class="lvd-h">쓴 날짜 <small>앱에서 승인된 연차</small></div>
+      ${used.length?`<ul class="lvd-l">${used.map(row).join('')}</ul>`:`<p class="note">이번 기간에 앱으로 승인된 연차가 아직 없어요.</p>`}
+      ${pend.length?`<div class="lvd-h">결재 중</div><ul class="lvd-l pe">${pend.map(row).join('')}</ul>`:''}
+      <a class="pill wine full" style="margin-top:16px" href="#/new/연차" data-close>연차 신청</a>`;
+  }
+  window.crewLvDetail=lvDetail;
+  /* 여는 곳: 홈 한 줄(남은 연차 칸), 내 근무·연차 카드, 연차 신청 화면 제목 아래 '남은 연차' */
+  document.addEventListener('click',e=>{
+    const t=e.target.closest('#lvstrip span:first-child,.lvc .lvb,.lvc .lvs,.lvc .lvd-go,.lvd-tap');if(!t)return;
+    e.preventDefault();e.stopPropagation();lvDetail()},true);
+  const mark=()=>{if(typeof routeKey!=='function')return;const k=routeKey();
+    if(k==='new'){const p=[...document.querySelectorAll('#view .title p')].find(x=>/^남은 연차/.test(x.textContent));if(p&&!p.classList.contains('lvd-tap')){p.classList.add('lvd-tap');p.insertAdjacentHTML('beforeend',' <u>자세히</u>')}}
+    if(k==='att'){const h=document.querySelector('#view .lvc .lvh span');if(h&&!h.querySelector('.lvd-go'))h.insertAdjacentHTML('beforeend',' <button type="button" class="lvd-go">자세히</button>')}
+    /* CREW-029: 근무표 화면 위에 '내 한 달' 바로가기 */
+    if(k==='schedule'){const t=document.querySelector('#view .title');if(t&&!document.getElementById('mmgo')){t.insertAdjacentHTML('afterend',`<a id="mmgo" class="mmgo" href="#/mymonth">${I('cal',16)}<span>내 한 달 보기 <small>확정 근무 + 내가 낸 근무 신청</small></span>${I('next',16)}</a>`)}}};
+  new MutationObserver(mark).observe(document.body,{childList:true,subtree:true});
+
+  /* ── CREW-029: 내 한 달 스케줄 (#/mymonth/YYYY-MM) ── */
+  const RQ={신청:'신청함',반영:'반영됨',불가:'반영 안 됨'};
+  ROUTES.mymonth=async function(v,arg){
+    const today=ymd(new Date()),ym=/^\d{4}-\d{2}$/.test(arg||'')?arg:today.slice(0,7);
+    const d0=pd(ym+'-01'),prev=ymd(new Date(d0.getFullYear(),d0.getMonth()-1,1)).slice(0,7),next=ymd(new Date(d0.getFullYear(),d0.getMonth()+1,1)).slice(0,7);
+    const head=`${back('#/schedule','근무표')}<div class="title"><h1>내 한 달</h1><p>확정된 근무는 진하게, 내가 낸 근무 신청은 연하게 보여요.</p></div>
+      <div class="wk"><a href="#/mymonth/${prev}" aria-label="이전 달">${I('back',18)}</a><b>${d0.getFullYear()}년 ${d0.getMonth()+1}월</b><a href="#/mymonth/${next}" aria-label="다음 달">${I('next',18)}</a></div>`;
+    v.innerHTML=head+loading();
+    let j;try{j=await apiRaw('sched.month',{month:ym})}catch(e){v.innerHTML=head+`<div class="empty">${esc(e.message)}</div>`;return}
+    if(!v.isConnected||location.hash.indexOf('mymonth')<0)return;
+    const by=(a,ds)=>a.filter(x=>x.date===ds);
+    const lvOn=ds=>(j.leaves||[]).find(l=>l.start<=ds&&l.end>=ds);
+    const first=monday(d0),last=new Date(d0.getFullYear(),d0.getMonth()+1,0);
+    const end=addD(ymd(last),6-(last.getDay()+6)%7),cells=[];for(let ds=first;ds<=end;ds=addD(ds,1))cells.push(ds);
+    const cell=ds=>{const oth=ds.slice(0,7)!==ym,dd=pd(ds);
+      if(oth)return `<div class="mm-c oth"><span class="n">${dd.getDate()}</span></div>`;
+      const sh=by(j.shifts,ds),off=by(j.offs,ds).length,lv=lvOn(ds),rq=by(j.reqs,ds);
+      let h='';
+      if(lv)h+=`<em class="mm-lv">${esc(lv.type)}${lv.status==='진행중'?'<small>결재 중</small>':''}</em>`;
+      h+=sh.map(s=>`<em class="mm-sh">${esc(s.start)}<small>${esc(s.end)}${s.branch&&s.branch!==j.branch?' · '+esc(s.branch):''}</small></em>`).join('');
+      if(off)h+=`<em class="mm-off">휴무</em>`;
+      h+=rq.map(q=>`<em class="mm-rq ${q.status==='불가'?'no':q.status==='반영'?'ok':''}">${q.kind==='휴무'?'휴무 희망':'희망 '+esc(q.start||q.preset||'')}<small>${esc(RQ[q.status]||q.status||'')}</small></em>`).join('');
+      return `<div class="mm-c${ds===today?' td':''}${dd.getDay()===0?' su':''}"><span class="n">${dd.getDate()}</span>${h}</div>`};
+    const nRq=(j.reqs||[]).length;
+    v.innerHTML=head+`
+      <div class="atsum"><div><span>확정 근무</span><b>${j.shifts.length}<em>번</em></b></div><div><span>근무 시간</span><b>${h1(j.total)}<em>시간</em></b></div></div>
+      <div class="mm"><div class="mm-w">${['월','화','수','목','금','토','일'].map(w=>`<span>${w}</span>`).join('')}</div><div class="mm-g">${cells.map(cell).join('')}</div></div>
+      <div class="mm-lg"><span><i class="mm-sh"></i>확정 근무</span><span><i class="mm-rq"></i>내가 낸 신청</span><span><i class="mm-off"></i>휴무</span><span><i class="mm-lv"></i>휴가</span></div>
+      ${nRq?'':`<p class="note">이 달에 낸 근무 신청이 없어요.</p>`}
+      <a class="pill line full" style="margin:12px var(--pad) 0;width:calc(100% - 2*var(--pad))" href="#/avail">근무 신청하기</a>
+      <p class="note">점장님이 확정한 근무만 진하게 보여요. 신청은 '신청함 → 반영됨/반영 안 됨'으로 바뀌어요.</p>`;
+  };
+})()}catch(e){console.warn('month1130',e)}
