@@ -1205,3 +1205,14 @@ try{(function(){
       <p class="note">점장님이 확정한 근무만 진하게 보여요. 신청은 '신청함 → 반영됨/반영 안 됨'으로 바뀌어요.</p>`;
   };
 })()}catch(e){console.warn('month1130',e)}
+try{
+/* ── 12/6 부서 배지 MD·경리·재무 + 등기이사 영문 (코치님: 선영근 등기이사, MD·경리·재무) ──
+   next.js 맨 끝에 붙인다. 서버는 이미 설정 '배지:md/acct/fin' 행으로 배지 키를 내려준다(코드 변경 없음). */
+TITLE_EN['등기이사']='Registered Director';
+(function(){const at=BADGES.findIndex(b=>b.k==='ssc');BADGES.splice(at<0?BADGES.length:at,0,
+ {k:'md',n:'MD',ko:'MD',d:'와인·식자재 상품과 구매를 맡아요',c:'#141B33',i:'M6 7h12l-1 13H7L6 7zM9 7a3 3 0 0 1 6 0'},
+ {k:'acct',n:'Accounting',ko:'경리',d:'경비·지급과 장부를 챙겨요',c:'#8A6A2E',i:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4'},
+ {k:'fin',n:'Finance',ko:'재무',d:'자금 흐름과 재무 보고를 맡아요',c:'#4A0B18',i:'M4 20h16M7 16v-5M12 16V7M17 16v-8'}
+);})();
+
+}catch(e){console.warn("badge1206",e)}
