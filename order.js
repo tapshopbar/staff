@@ -148,7 +148,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$o('#osheet'))clo
 let TT;function otoast(m,undo,ms){document.querySelectorAll('.otoast').forEach(t=>t.remove());clearTimeout(TT);const t=document.createElement('div');t.className='otoast';t.setAttribute('role','status');t.append(m);
   if(undo){const b=document.createElement('button');b.textContent='되돌리기';b.onclick=()=>{O=JSON.parse(undo);oSave();draw();t.remove()};t.append(b)}
   document.body.appendChild(t);TT=setTimeout(()=>t.remove(),ms||2600)}
-const BETA=`<div class="obeta"><i>BETA</i><span>제출하면 서포트센터에 저장돼요. 11/23(월) 실제 사용 전까지는 지금 방식 발주도 같이 해 주세요.</span></div>`;
+const BETA=`<div class="obeta"><i>BETA</i><span>12월 한 달은 BETA예요. 담고 제출하면 서포트센터에 저장돼요. 실제 주문은 12월까지 지금 방식으로 해 주세요.</span></div>`;
 
 /* ── 화면 ── */
 let VIEW=null;
@@ -167,7 +167,7 @@ function budgetRow(c){const p=pct(c.id),b=band(c.id),n=Object.keys(O.lines).some
   return `<div class="r"><span>${c.nm}</span><span>${Math.round(p*100)}%</span></div><div class="obar ${b==='ok'?'':b}" role="progressbar" aria-label="${c.nm} 평소 대비" aria-valuenow="${Math.round(p*100)}"><i style="width:${Math.min(100,p/(1+CAP)*100)}%"></i><em style="left:${100/(1+CAP)}%"></em></div><div class="obn ${n?b:''}">${txt}</div>`}
 function dueCard(){const ids=[...new Set(IT.filter(i=>inStore(i)&&(i.cat!=='w'||isMgr())).map(i=>i.sup))].filter(id=>OD.sups[id]&&OD.sups[id][1]);
   return `<div class="ocard"><div class="oh">마감 <small>예시 · 실제 마감은 지금처럼</small></div><div class="ochips">${ids.map(id=>`<span class="ochip ${id==='S01'?'hot':''}">${e(SUPN(id))} · ${e(OD.sups[id][1])}</span>`).join('')}</div></div>`}
-function fbCard(){return `<div class="ocard"><div class="oh">써 보니 어때요?</div><div class="osub" style="margin:6px 0 12px">없는 품목 · 헷갈리는 말 · 불편한 점을 11/20(금)까지 보내 주세요. 고쳐서 11/23(월)부터 실제로 써요.</div><a class="obtn line sm" href="#/request/new/appidea" style="width:100%">불편한 점 보내기</a></div>`}
+function fbCard(){return `<div class="ocard"><div class="oh">써 보니 어때요?</div><div class="osub" style="margin:6px 0 12px">없는 품목 · 헷갈리는 말 · 불편한 점을 언제든 보내 주세요. 12월에 고쳐서 2027년 1월 1일부터 정식으로 써요.</div><a class="obtn line sm" href="#/request/new/appidea" style="width:100%">불편한 점 보내기</a></div>`}
 function heroCard(){const n=Object.keys(O.lines).length;const cnt=c=>IT.filter(i=>i.cat===c&&inStore(i)&&usualOf(i)).length;
   if(n)return '';return `<div class="ocard pine"><div class="osub">${store().nm} · 이번 주</div><div class="obig">이번 주도 지난주처럼<br>담을까요?</div>
   <button class="obtn y" data-act="like" style="margin-top:12px">지난주처럼 담기</button>
