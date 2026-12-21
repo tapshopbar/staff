@@ -120,7 +120,7 @@ function renderLogin(step='email',email=''){
     const f=async()=>{const em=$('#em').value.trim().toLowerCase();const er=$('#lerr');er.style.display='none';if(!em)return;busy(go,true,'확인 중…');
       try{await api('auth.request',{email:em});localStorage.setItem('tsbp_email',em);renderLogin('code',em)}
       catch(e){busy(go,false);er.innerHTML=/직원 이메일이 아니/.test(e.message)?`<b>탭샵바 직원 이메일이 아니에요.</b><br>등록된 회사 이메일로 다시 확인해 주시고, 처음이라면 점장님께 등록을 요청해 주세요.`:esc(e.message);er.style.display='block'}};
-    go.onclick=f;$('#em').onkeydown=e=>e.key==='Enter'&&f();
+    go.onclick=f;$('#em').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();f()}};
   }else{
     $('#re').onclick=()=>renderLogin('email',email);
     const c=$('#code');c.focus();
